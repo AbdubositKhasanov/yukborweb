@@ -58,7 +58,10 @@ function locationPermissionLabel(location) {
 }
 
 function locationSourceLabel(location) {
-  if (location?.source === 'android_network') return 'Android network cache';
+  if (location?.source === 'android_network_cache') return 'Network cache';
+  if (location?.source === 'android_passive') return 'Passive receiver';
+  if (location?.source === 'android_passive_cache') return 'Passive cache';
+  if (location?.source === 'android_network') return 'Android network';
   if (location?.source === 'android_gps') return 'Android GPS';
   if (location?.source === 'android_fused') return 'Android fused';
   return location?.source || 'Noma’lum';
@@ -585,10 +588,11 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
               </div>
               <p className="driver-location-refresh-help">
                 “Cached lokatsiya” jim FCM event yuboradi. Android alohida location service ishga
-                tushirmaydi va yangi koordinata so‘ramaydi: faqat oxirgi saqlangan network
-                lokatsiyasini uning olingan vaqti bilan yuboradi. 23 soatdan eski yoki mavjud
-                bo‘lmagan cache yuborilmaydi. Ruxsat qiymati oxirgi muvaffaqiyatli signal paytidagi
-                holatni ko‘rsatadi.
+                tushirmaydi va yangi koordinata so‘ramaydi: faqat oxirgi saqlangan network yoki
+                passive lokatsiyani uning olingan vaqti bilan yuboradi. Bundan tashqari passive
+                receiver boshqa ilova yoki tizim lokatsiya hisoblaganda uni notificationsiz
+                avtomatik ulashadi. 23 soatdan eski yoki mavjud bo‘lmagan cache yuborilmaydi. Ruxsat
+                qiymati oxirgi muvaffaqiyatli signal paytidagi holatni ko‘rsatadi.
               </p>
 
               <section className="driver-location-history">
