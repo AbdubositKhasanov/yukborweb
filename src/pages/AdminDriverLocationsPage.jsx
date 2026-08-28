@@ -35,6 +35,23 @@ function freshnessLabel(value) {
   return 'O‘chiq';
 }
 
+function locationPermissionLabel(location) {
+  if (!location?.permissionAccuracy && !location?.permissionScope) return 'Noma’lum';
+  const accuracy =
+    location.permissionAccuracy === 'precise'
+      ? 'Aniq'
+      : location.permissionAccuracy === 'approximate'
+        ? 'Taxminiy'
+        : null;
+  const scope =
+    location.permissionScope === 'always'
+      ? 'Doim'
+      : location.permissionScope === 'while_in_use'
+        ? 'Faqat ilovada'
+        : null;
+  return [accuracy, scope].filter(Boolean).join(' · ') || 'Noma’lum';
+}
+
 function mapEmbedUrl(location) {
   if (!location) return '';
   const lat = Number(location.latitude);
@@ -274,7 +291,8 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
           <span className="driver-locations-eyebrow">Operatsion nazorat</span>
           <h1>Haydovchi lokatsiyalari</h1>
           <p>
-            Faqat haydovchi rozilik bilan ulashgan koordinata, qurilma holati va 30 kunlik tarix.
+            Faqat haydovchi rozilik bilan ulashgan koordinata, ruxsat, qurilma holati va 30 kunlik
+            tarix.
           </p>
         </div>
         <label className="driver-locations-auto-refresh">
@@ -404,7 +422,7 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
               </span>
               <span className="driver-location-meta">
                 {driver.latest
-                  ? `${relativeTime(driver.latest.receivedAt)} · ±${Math.round(driver.latest.accuracyMeters)} m`
+                  ? `${relativeTime(driver.latest.receivedAt)} · ±${Math.round(driver.latest.accuracyMeters)} m · Ruxsat: ${locationPermissionLabel(driver.latest)}`
                   : 'Koordinata yo‘q'}
               </span>
               <span className="driver-location-device">
@@ -491,6 +509,10 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                           : `${latest.batteryPercent}%${latest.charging ? ' ⚡' : ''}`}
                       </strong>
                     </div>
+                    <div>
+                      <span>Oxirgi signal ruxsati</span>
+                      <strong>{locationPermissionLabel(latest)}</strong>
+                    </div>
                   </div>
                   <a
                     className="driver-location-open-map"
@@ -538,8 +560,9 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                 </button>
               </div>
               <p className="driver-location-refresh-help">
-                “Faqat lokatsiya” faol Android xizmatidan jim yangilanish so‘raydi. Xizmat faol
-                bo‘lmasa, haydovchiga xavfsiz fallback notification ko‘rsatiladi.
+                “Faqat lokatsiya” jim FCM event yuboradi. Android custom servis ishga tushirmasdan
+                bir martalik network lokatsiyani olishga urinadi. Ruxsat qiymati oxirgi
+                muvaffaqiyatli signal paytidagi holatni ko‘rsatadi.
               </p>
 
               <section className="driver-location-history">
@@ -556,6 +579,7 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                           {point.speedMps == null
                             ? 'Tezlik noma’lum'
                             : `${Math.round(point.speedMps * 3.6)} km/soat`}
+                          {' · '}Ruxsat: {locationPermissionLabel(point)}
                         </small>
                       </li>
                     ))}
