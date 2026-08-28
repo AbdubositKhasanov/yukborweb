@@ -29,6 +29,11 @@ function relativeTime(timestamp) {
   return new Date(timestamp).toLocaleString('uz-UZ');
 }
 
+function exactTime(timestamp) {
+  if (!timestamp) return 'Noma’lum';
+  return new Date(timestamp).toLocaleString('uz-UZ');
+}
+
 function freshnessLabel(value) {
   if (value === 'live') return 'Jonli';
   if (value === 'stale') return 'Eskirgan';
@@ -50,6 +55,13 @@ function locationPermissionLabel(location) {
         ? 'Faqat ilovada'
         : null;
   return [accuracy, scope].filter(Boolean).join(' · ') || 'Noma’lum';
+}
+
+function locationSourceLabel(location) {
+  if (location?.source === 'android_network') return 'Android network cache';
+  if (location?.source === 'android_gps') return 'Android GPS';
+  if (location?.source === 'android_fused') return 'Android fused';
+  return location?.source || 'Noma’lum';
 }
 
 function mapEmbedUrl(location) {
@@ -422,7 +434,7 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
               </span>
               <span className="driver-location-meta">
                 {driver.latest
-                  ? `${relativeTime(driver.latest.receivedAt)} · ±${Math.round(driver.latest.accuracyMeters)} m · Ruxsat: ${locationPermissionLabel(driver.latest)}`
+                  ? `Lokatsiya: ${relativeTime(driver.latest.capturedAt)} · ±${Math.round(driver.latest.accuracyMeters)} m · Ruxsat: ${locationPermissionLabel(driver.latest)}`
                   : 'Koordinata yo‘q'}
               </span>
               <span className="driver-location-device">
@@ -486,8 +498,16 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                   />
                   <div className="driver-location-facts">
                     <div>
-                      <span>Oxirgi signal</span>
-                      <strong>{relativeTime(latest.receivedAt)}</strong>
+                      <span>Lokatsiya yoshi</span>
+                      <strong>{relativeTime(latest.capturedAt)}</strong>
+                    </div>
+                    <div>
+                      <span>Lokatsiya olingan</span>
+                      <strong>{exactTime(latest.capturedAt)}</strong>
+                    </div>
+                    <div>
+                      <span>Backendga kelgan</span>
+                      <strong>{exactTime(latest.receivedAt)}</strong>
                     </div>
                     <div>
                       <span>Aniqlik</span>
@@ -512,6 +532,10 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                     <div>
                       <span>Oxirgi signal ruxsati</span>
                       <strong>{locationPermissionLabel(latest)}</strong>
+                    </div>
+                    <div>
+                      <span>Manba</span>
+                      <strong>{locationSourceLabel(latest)}</strong>
                     </div>
                   </div>
                   <a
@@ -542,7 +566,7 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                 >
                   {refreshingRequest === `${selectedDriver.userId}:silent`
                     ? 'So‘rov yuborilmoqda…'
-                    : 'Faqat lokatsiyani so‘rash'}
+                    : 'Cached lokatsiyani so‘rash'}
                 </button>
                 <button
                   className="driver-location-refresh"
@@ -560,9 +584,11 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                 </button>
               </div>
               <p className="driver-location-refresh-help">
-                “Faqat lokatsiya” jim FCM event yuboradi. Android custom servis ishga tushirmasdan
-                bir martalik network lokatsiyani olishga urinadi. Ruxsat qiymati oxirgi
-                muvaffaqiyatli signal paytidagi holatni ko‘rsatadi.
+                “Cached lokatsiya” jim FCM event yuboradi. Android alohida location service ishga
+                tushirmaydi va yangi koordinata so‘ramaydi: faqat oxirgi saqlangan network
+                lokatsiyasini uning olingan vaqti bilan yuboradi. 23 soatdan eski yoki mavjud
+                bo‘lmagan cache yuborilmaydi. Ruxsat qiymati oxirgi muvaffaqiyatli signal paytidagi
+                holatni ko‘rsatadi.
               </p>
 
               <section className="driver-location-history">
@@ -580,6 +606,7 @@ export default function AdminDriverLocationsPage({ mobile = false }) {
                             ? 'Tezlik noma’lum'
                             : `${Math.round(point.speedMps * 3.6)} km/soat`}
                           {' · '}Ruxsat: {locationPermissionLabel(point)}
+                          {' · '}Manba: {locationSourceLabel(point)}
                         </small>
                       </li>
                     ))}
