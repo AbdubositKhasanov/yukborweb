@@ -539,8 +539,11 @@ export default function SearchPage() {
   const filteredToCities = staticData?.cities.filter(
     c => c.regionId === parseInt(toRegion)
   ) || [];
+  // Admin sozlamalaridagi "Yuk e'loni yaratish" ruxsati ham hisobga olinadi
   const canCreateOrder = Boolean(
-    localStorage.getItem('authToken') && ['logist', 'factory'].includes(userRole)
+    localStorage.getItem('authToken')
+      && ['logist', 'factory'].includes(userRole)
+      && permissions?.createOrder === true
   );
 
   return (

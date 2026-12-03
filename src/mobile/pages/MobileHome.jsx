@@ -79,7 +79,7 @@ export default function MobileHome({ internalOnly = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { staticData } = useStaticData();
-  const { isAuthenticated, userRole, isInternalDispatcher } = useMobileAuth();
+  const { isAuthenticated, userRole, isInternalDispatcher, permissions: authPermissions } = useMobileAuth();
 
   // Check for driver context - MUST use same keys as Desktop SearchPage.jsx
   const fromDriver = location.state?.fromDriver === true;
@@ -591,7 +591,10 @@ export default function MobileHome({ internalOnly = false }) {
       setCreatingHarbinger(false);
     }
   };
-  const canCreateOrder = isAuthenticated && ['logist', 'factory'].includes(userRole);
+  // Admin sozlamalaridagi "Yuk e'loni yaratish" ruxsati ham hisobga olinadi
+  const canCreateOrder = isAuthenticated
+    && ['logist', 'factory'].includes(userRole)
+    && (permissions || authPermissions)?.createOrder === true;
 
   return (
     <>

@@ -8,7 +8,7 @@ export const MOBILE_TAB_CONFIG = {
   factory: [
     { id: 'home', section: 'myOrders', icon: '📋', label: 'Buyurtma', path: '/mobile/orders' },
     { id: 'search', section: 'search', icon: '📦', label: 'Yuklar', path: '/mobile/yuklar' },
-    { id: 'add', section: 'createOrder', icon: '➕', label: "Qo'shish", path: '/mobile/create-order' },
+    { id: 'add', section: 'createOrder', permission: 'createOrder', icon: '➕', label: "Qo'shish", path: '/mobile/create-order' },
     { id: 'transports', section: 'transports', icon: '🚚', label: 'Transport', path: '/mobile/transports' },
     { id: 'profile', section: 'profile', icon: '👤', label: 'Profil', path: '/mobile/profile' },
   ],
@@ -23,11 +23,13 @@ export const MOBILE_TAB_CONFIG = {
   ],
 };
 
-export function getMobileTabs(userRole = 'logist', navigation = null, isInternalDispatcher = false) {
+export function getMobileTabs(userRole = 'logist', navigation = null, isInternalDispatcher = false, permissions = null) {
   const tabs = MOBILE_TAB_CONFIG[userRole] || MOBILE_TAB_CONFIG.logist;
   const visibleSections = navigation?.roleSections;
   return tabs.filter((tab) => {
     if (tab.requireDispatcher && !isInternalDispatcher) return false;
+    // Admin sozlamalaridagi funksiya ruxsati (masalan "Yuk e'loni yaratish") o'chirilgan bo'lsa
+    if (tab.permission && permissions && permissions[tab.permission] !== true) return false;
     if (isInternalDispatcher && tab.id === 'internal') return true;
     if (!Array.isArray(visibleSections)) return true;
     return visibleSections.includes(tab.section);

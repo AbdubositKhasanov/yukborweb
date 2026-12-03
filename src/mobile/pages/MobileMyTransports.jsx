@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { getMyTransports, deleteTransport, createTransport } from '../../services/api';
 import { useStaticData } from '../../context/StaticDataContext';
 import TopBar from '../components/TopBar';
+import { useMobileAuth } from '../context/MobileAuthContext';
 import BottomSheet from '../components/BottomSheet';
 import MobileLoading, { ListSkeleton } from '../components/MobileLoading';
 import PullToRefresh from '../components/PullToRefresh';
@@ -15,6 +16,9 @@ import LocationSelector from '../../components/LocationSelector';
 export default function MobileMyTransports() {
   const navigate = useNavigate();
   const { staticData } = useStaticData();
+  const { permissions } = useMobileAuth();
+  // Admin sozlamalaridagi "Mashina e'loni yaratish" ruxsati
+  const canCreateTransport = permissions?.createTransport === true;
 
   const [transports, setTransports] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -130,7 +134,11 @@ export default function MobileMyTransports() {
   if (loading) {
     return (
       <>
-        <TopBar title="Transportlarim" rightIcon="+" onRightAction={() => setCreateSheet(true)} />
+        <TopBar
+          title="Transportlarim"
+          rightIcon={canCreateTransport ? '+' : undefined}
+          onRightAction={() => setCreateSheet(true)}
+        />
         <main className="m-content">
           <ListSkeleton count={3} />
         </main>
@@ -140,7 +148,11 @@ export default function MobileMyTransports() {
 
   return (
     <>
-      <TopBar title="Transportlarim" rightIcon="+" onRightAction={() => setCreateSheet(true)} />
+      <TopBar
+        title="Transportlarim"
+        rightIcon={canCreateTransport ? '+' : undefined}
+        onRightAction={() => setCreateSheet(true)}
+      />
 
       <main className="m-content">
         <PullToRefresh onRefresh={loadTransports} disabled={loading}>
@@ -148,10 +160,14 @@ export default function MobileMyTransports() {
             <div className="m-empty">
               <div className="m-empty-icon">🚚</div>
               <h3 className="m-empty-title">Transport yo'q</h3>
-              <p className="m-empty-text">Transport qo'shing</p>
-              <button className="m-btn m-btn-primary" onClick={() => setCreateSheet(true)}>
-                + Transport qo'shish
-              </button>
+              {canCreateTransport && (
+                <>
+                  <p className="m-empty-text">Transport qo'shing</p>
+                  <button className="m-btn m-btn-primary" onClick={() => setCreateSheet(true)}>
+                    + Transport qo'shish
+                  </button>
+                </>
+              )}
             </div>
           ) : (
             <div className="m-card m-card-list">

@@ -20,6 +20,7 @@ import { useStaticData } from '../../context/StaticDataContext';
 import { formatTimeAgo } from '../../utils/formatTime';
 import { getOrderStatusText, getOrderStatusClass, hasAppointedDriver } from '../../utils/orderStatus';
 import TopBar from '../components/TopBar';
+import { useMobileAuth } from '../context/MobileAuthContext';
 import BottomSheet from '../components/BottomSheet';
 import MobileLoading, { ListSkeleton } from '../components/MobileLoading';
 import PullToRefresh from '../components/PullToRefresh';
@@ -39,6 +40,9 @@ export default function MobileMyOrders() {
   const [refreshing, setRefreshing] = useState(false);
   const [isInternalDispatcher, setIsInternalDispatcher] = useState(false);
   const [permissions, setPermissions] = useState(null);
+  const { permissions: authPermissions } = useMobileAuth();
+  // Admin sozlamalaridagi "Yuk e'loni yaratish" ruxsati
+  const canCreateOrder = (permissions || authPermissions)?.createOrder === true;
 
   // Delete state
   const [deleteSheet, setDeleteSheet] = useState({ open: false, order: null });
@@ -276,7 +280,11 @@ export default function MobileMyOrders() {
   if (loading) {
     return (
       <>
-        <TopBar title="Buyurtmalarim" rightIcon="+" onRightAction={() => navigate('/mobile/create-order')} />
+        <TopBar
+          title="Buyurtmalarim"
+          rightIcon={canCreateOrder ? '+' : undefined}
+          onRightAction={() => navigate('/mobile/create-order')}
+        />
         <main className="m-content">
           <ListSkeleton count={5} />
         </main>
@@ -286,18 +294,24 @@ export default function MobileMyOrders() {
 
   return (
     <>
-      <TopBar title="Buyurtmalarim" rightIcon="+" onRightAction={() => navigate('/mobile/create-order')} />
+      <TopBar
+        title="Buyurtmalarim"
+        rightIcon={canCreateOrder ? '+' : undefined}
+        onRightAction={() => navigate('/mobile/create-order')}
+      />
 
       <main className="m-content">
-        <div style={{ padding: '10px 12px', background: 'var(--m-card-bg)', borderBottom: '1px solid var(--m-border)' }}>
-          <button
-            className="m-btn m-btn-primary m-btn-full m-btn-lg"
-            onClick={() => navigate('/mobile/create-order')}
-            style={{ justifyContent: 'center' }}
-          >
-            + Yuk qo'shish
-          </button>
-        </div>
+        {canCreateOrder && (
+          <div style={{ padding: '10px 12px', background: 'var(--m-card-bg)', borderBottom: '1px solid var(--m-border)' }}>
+            <button
+              className="m-btn m-btn-primary m-btn-full m-btn-lg"
+              onClick={() => navigate('/mobile/create-order')}
+              style={{ justifyContent: 'center' }}
+            >
+              + Yuk qo'shish
+            </button>
+          </div>
+        )}
 
         <div style={{ padding: 12, background: 'var(--m-card-bg)', borderBottom: '1px solid var(--m-border)' }}>
           <div className="m-card" style={{ margin: 0, padding: 14 }}>
@@ -350,13 +364,17 @@ export default function MobileMyOrders() {
             <div className="m-empty">
               <div className="m-empty-icon">📦</div>
               <h3 className="m-empty-title">Hali buyurtma yo'q</h3>
-              <p className="m-empty-text">Birinchi buyurtmangizni yarating</p>
-              <button
-                className="m-btn m-btn-primary"
-                onClick={() => navigate('/mobile/create-order')}
-              >
-                + Buyurtma yaratish
-              </button>
+              {canCreateOrder && (
+                <>
+                  <p className="m-empty-text">Birinchi buyurtmangizni yarating</p>
+                  <button
+                    className="m-btn m-btn-primary"
+                    onClick={() => navigate('/mobile/create-order')}
+                  >
+                    + Buyurtma yaratish
+                  </button>
+                </>
+              )}
             </div>
           ) : (
           <div className="m-card m-card-list">

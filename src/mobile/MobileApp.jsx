@@ -14,6 +14,7 @@ import MobileBrowserLogin from './pages/MobileBrowserLogin';
 import { trackPageView } from '../services/analytics';
 import useTelegramBackButton from './hooks/useTelegramBackButton';
 import { getDefaultMobilePath } from './navigationConfig';
+import PermissionGate from './components/PermissionGate';
 import ReminderBell from '../components/ReminderBell';
 import './styles/mobile.css';
 
@@ -260,7 +261,9 @@ function MobileAppContent() {
             path="/create-order"
             element={
               <MobileProtectedRoute>
-                <MobileCreateOrder />
+                <PermissionGate permission="createOrder" title="Yangi buyurtma">
+                  <MobileCreateOrder />
+                </PermissionGate>
               </MobileProtectedRoute>
             }
           />
@@ -332,7 +335,9 @@ function MobileAppContent() {
             path="/create-transport"
             element={
               <MobileProtectedRoute>
-                <MobileCreateTransport />
+                <PermissionGate permission="createTransport" title="Transport qo'shish">
+                  <MobileCreateTransport />
+                </PermissionGate>
               </MobileProtectedRoute>
             }
           />

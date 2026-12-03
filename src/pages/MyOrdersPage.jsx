@@ -25,6 +25,8 @@ export default function MyOrdersPage() {
   const [selectedPhone, setSelectedPhone] = useState(null);
   const [isInternalDispatcher, setIsInternalDispatcher] = useState(false);
   const [permissions, setPermissions] = useState(null);
+  // Admin sozlamalaridagi "Yuk e'loni yaratish" ruxsati
+  const canCreateOrder = permissions?.createOrder === true;
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [broadcastOrder, setBroadcastOrder] = useState(null);
   const [staticData, setStaticData] = useState(null);
@@ -208,21 +210,23 @@ export default function MyOrdersPage() {
             }}>🔄</span>
           </button>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={() => navigate('/create-order')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '12px 20px',
-            fontSize: '15px',
-            fontWeight: '600'
-          }}
-        >
-          <span style={{ fontSize: '18px' }}>+</span>
-          <span>Yangi buyurtma</span>
-        </button>
+        {canCreateOrder && (
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/create-order')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '12px 20px',
+              fontSize: '15px',
+              fontWeight: '600'
+            }}
+          >
+            <span style={{ fontSize: '18px' }}>+</span>
+            <span>Yangi buyurtma</span>
+          </button>
+        )}
       </div>
 
       <CargoOwnerNeedProfileCard
@@ -239,19 +243,23 @@ export default function MyOrdersPage() {
           <h3 style={{ marginBottom: '10px', color: '#666' }}>
             Hozircha buyurtmalaringiz yo'q
           </h3>
-          <p style={{ color: '#999', marginBottom: '30px' }}>
-            Birinchi buyurtmangizni yarating va qulay transport toping
-          </p>
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate('/create-order')}
-            style={{
-              padding: '12px 30px',
-              fontSize: '16px'
-            }}
-          >
-            + Buyurtma yaratish
-          </button>
+          {canCreateOrder && (
+            <>
+              <p style={{ color: '#999', marginBottom: '30px' }}>
+                Birinchi buyurtmangizni yarating va qulay transport toping
+              </p>
+              <button
+                className="btn btn-primary"
+                onClick={() => navigate('/create-order')}
+                style={{
+                  padding: '12px 30px',
+                  fontSize: '16px'
+                }}
+              >
+                + Buyurtma yaratish
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <>

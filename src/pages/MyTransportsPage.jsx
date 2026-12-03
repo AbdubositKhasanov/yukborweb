@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getMyTransports, deleteTransport } from '../services/api';
+import { getMyTransports, deleteTransport, getUserMe } from '../services/api';
 import { formatTimeAgo } from '../utils/formatTime';
 
 export default function MyTransportsPage() {
@@ -9,6 +9,19 @@ export default function MyTransportsPage() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  const [permissions, setPermissions] = useState(null);
+  // Admin sozlamalaridagi "Mashina e'loni yaratish" ruxsati
+  const canCreateTransport = permissions?.createTransport === true;
+
+  useEffect(() => {
+    getUserMe()
+      .then((response) => {
+        if (response.code === 200 && response.result) {
+          setPermissions(response.result.permissions || null);
+        }
+      })
+      .catch((err) => console.error('Failed to load permissions:', err));
+  }, []);
 
   useEffect(() => {
     loadTransports();
@@ -86,21 +99,23 @@ export default function MyTransportsPage() {
             }}>🔄</span>
           </button>
         </div>
-        <button
-          className="btn btn-primary"
-          onClick={() => navigate('/create-transport')}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '12px 20px',
-            fontSize: '15px',
-            fontWeight: '600'
-          }}
-        >
-          <span style={{ fontSize: '18px' }}>+</span>
-          <span>Transport yaratish</span>
-        </button>
+        {canCreateTransport && (
+          <button
+            className="btn btn-primary"
+            onClick={() => navigate('/create-transport')}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '12px 20px',
+              fontSize: '15px',
+              fontWeight: '600'
+            }}
+          >
+            <span style={{ fontSize: '18px' }}>+</span>
+            <span>Transport yaratish</span>
+          </button>
+        )}
       </div>
 
       {transports.length === 0 ? (
@@ -109,19 +124,23 @@ export default function MyTransportsPage() {
           <h3 style={{ marginBottom: '10px', color: '#666' }}>
             Hozircha transportlaringiz yo'q
           </h3>
-          <p style={{ color: '#999', marginBottom: '30px' }}>
-            Birinchi transportingizni yarating va yuklar qidiring
-          </p>
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate('/create-transport')}
-            style={{
-              padding: '12px 30px',
-              fontSize: '16px'
-            }}
-          >
-            + Transport yaratish
-          </button>
+          {canCreateTransport && (
+            <>
+              <p style={{ color: '#999', marginBottom: '30px' }}>
+                Birinchi transportingizni yarating va yuklar qidiring
+              </p>
+              <button
+                className="btn btn-primary"
+                onClick={() => navigate('/create-transport')}
+                style={{
+                  padding: '12px 30px',
+                  fontSize: '16px'
+                }}
+              >
+                + Transport yaratish
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="grid">
